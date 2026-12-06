@@ -29,9 +29,8 @@ Eins nach dem anderen: Die nächste Welt beginnt erst, wenn Florian die vorige a
 
 ## Befehle
 - Installieren: `npm install`
-- Entwicklungsserver: `npm run dev` (http://localhost:5173)
-- Tests: `npm test`
-- Bauen: `npm run build`
+- Tests: `npm test` (geprüft 2026-12-06, ohne Tests grün)
+- Entwicklungsserver: `npm run dev` (http://localhost:5173), Bauen: `npm run build`; beide erst ab Stufe 1, wenn `index.html` existiert
 
 ## Struktur
 - `gehirn/` – neuronales Netz und Züchten; für alle Welten gleich (entsteht mit Stufe 1)
