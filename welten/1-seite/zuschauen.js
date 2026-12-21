@@ -96,7 +96,9 @@ function zeichneFlug() {
   const g = leinwand.getContext('2d');
   const inDerLuft = zustaende.filter(fliegtNoch);
   const vorne = Math.max(...(inDerLuft.length ? inDerLuft : zustaende).map((z) => z.x));
-  kameraX += (kameraFuer(vorne) - kameraX) * 0.15;
+  // Die Kamera folgt dem roten Bot (Sieger der vorigen Generation). Gibt es keinen oder ist er tot: dem vordersten.
+  const rotFliegt = generation > 0 && fliegtNoch(zustaende[0]);
+  kameraX += (kameraFuer(rotFliegt ? zustaende[0].x : vorne) - kameraX) * 0.15;
   zeichneWelt(g, welt, kameraX);
 
   for (let i = zustaende.length - 1; i >= 0; i--) {
@@ -114,6 +116,7 @@ function zeichneFlug() {
     `Generation ${generation} · in der Luft: ${inDerLuft.length} von ${ZAHL_BOTS} · Flugzeit: ${zahl(zustaende[0].zeit)} von ${MAX_FLUGZEIT} s`,
     `Weitester in dieser Generation: ${zahl(weitesterJetzt, 0)} m · Rekord bisher: ${zahl(rekord, 0)} m`,
     generation > 0 ? 'Rote Augen: der Beste der vorigen Generation (fliegt unverändert wieder mit). Blaue Augen: die übrigen.' : 'Generation 0: alle Gehirne sind reiner Zufall.',
+    `Kamera folgt: ${rotFliegt ? 'dem roten Bot' : 'dem vordersten Bot'}${generation > 0 ? ` · Weite des roten in der vorigen Generation: ${zahl(verlauf[verlauf.length - 1].best, 0)} m` : ''}`,
   ].forEach((t, i) => g.fillText(t, 12, 52 + i * 19));
   if (tempo === 'ergebnis') {
     g.textAlign = 'center'; g.font = '18px system-ui';
