@@ -11,6 +11,7 @@ import { zeichneWelt, zeichneBot, kameraFuer, zahl, FIGUR, PIXEL_JE_METER } from
 const DEINE_BESTWEITE = 700; // m, Florian selbst gespielt am 21.12. (Nachladezeit 0). Als Vergleichslinie in der Lernkurve.
 const ALTE_SPUREN = 10;   // so viele frühere Generationen bleiben blass in der Übersicht stehen (Florian, 21.12.)
 const SPUR_ABSTAND = 1.5; // m: so weit muss ein Bot sich bewegen, bis seine Spur einen neuen Punkt bekommt (spart Rechenzeit)
+const ERSTE_PRUEFWELT = 1001; // Prüfwelten: 1001, 1002, … In ihnen wird nie geübt (geübt wird in Welt WELT_NUMMER).
 const RECHENZEIT_JE_BILD = 25; // ms, bei „nur Ergebnis“: so lange wird je Bild gerechnet, dann gezeichnet
 
 const ROT = FIGUR.rot, BLAU = FIGUR.blau, LILA = '#a78bfa';
@@ -24,6 +25,8 @@ let nachladezeit = W.NACHLADEZEIT;
 let welt, zufall, gehirne, zustaende, generation, verlauf, rekord, kameraX, vorrat;
 let spuren;     // je Bot der aktuellen Generation: [x, y, x, y, …] in m
 let alte;       // frühere Generationen: { spuren, enden }, die neueste zuletzt
+let pruefung = null;          // während einer Prüfung: { nummer, welt, gehirn, z, spur, generation, uebungsWeite }; das Training pausiert
+let naechstePruefwelt = ERSTE_PRUEFWELT;
 
 function neuStart() {
   welt = W.baueWelt(WELT_NUMMER, { nachladezeit });
@@ -87,9 +90,86 @@ document.querySelectorAll('[data-tempo]').forEach((k) => k.addEventListener('cli
 document.querySelectorAll('[data-nachladen]').forEach((k) => k.addEventListener('click', () => {
   nachladezeit = Number(k.dataset.nachladen);
   knoepfeAuffrischen();
+  beendePruefung();
   neuStart();
 }));
-document.getElementById('neu').addEventListener('click', neuStart);
+document.getElementById('neu').addEventListener('click', () => { beendePruefung(); neuStart(); });
+
+// ── Prüfung: der beste Bot allein in einer fremden, neuen Welt ──
+const pruefKnopf = document.getElementById('pruefen');
+const zurueckKnopf = document.getElementById('zurueck');
+function starteBotPruefung() {
+  if (generation === 0) return; // noch kein Sieger
+  const welt = W.baueWelt(naechstePruefwelt, { nachladezeit });
+  pruefung = {
+    nummer: naechstePruefwelt++, welt,
+    gehirn: gehirne[0], // der Sieger der vorigen Generation
+    z: W.startZustand(), spur: [0, W.START_HOEHE],
+    generation: generation - 1, uebungsWeite: verlauf[verlauf.length - 1].best,
+  };
+  kameraX = kameraFuer(0);
+  zurueckKnopf.hidden = false;
+  pruefKnopf.textContent = 'Noch eine fremde, neue Welt';
+}
+function beendePruefung() {
+  pruefung = null;
+  zurueckKnopf.hidden = true;
+  pruefKnopf.textContent = 'Der beste Bot in einer fremden, neuen Welt';
+}
+pruefKnopf.addEventListener('click', starteBotPruefung);
+zurueckKnopf.addEventListener('click', beendePruefung);
+
+function rechnePruefSchritt() {
+  const p = pruefung;
+  if (!fliegtNoch(p.z)) return;
+  p.z = W.schritt(p.z, p.welt, haeltFest(p.gehirn, p.z, p.welt));
+  const s = p.spur;
+  if (!fliegtNoch(p.z) || Math.abs(p.z.x - s[s.length - 2]) + Math.abs(p.z.y - s[s.length - 1]) >= SPUR_ABSTAND) s.push(p.z.x, p.z.y);
+}
+
+function zeichnePruefung() {
+  const p = pruefung, z = p.z;
+  const g = leinwand.getContext('2d');
+  kameraX += (kameraFuer(z.x) - kameraX) * 0.15;
+  zeichneWelt(g, p.welt, kameraX);
+  zeichneBot(g, p.welt, kameraX, z, { augen: ROT });
+  g.textAlign = 'left'; g.font = '14px system-ui'; g.fillStyle = '#dfe6ee';
+  const stand = fliegtNoch(z) ? 'fliegt noch' : z.ende === 'lava' ? 'in die Lava gefallen' : z.ende === 'geduld' ? `${W.GEDULD} s ohne Fortschritt` : `Zeit um (${MAX_FLUGZEIT} s)`;
+  [
+    `Prüfung: der Sieger aus Generation ${p.generation} in der fremden Welt Nr. ${p.nummer} (nie dort geübt). Training pausiert.`,
+    `Weite hier: ${zahl(z.weite, 0)} m · in seiner Übungswelt: ${zahl(p.uebungsWeite, 0)} m · ${stand}`,
+    `Flugzeit: ${zahl(z.zeit)} von ${MAX_FLUGZEIT} s`,
+  ].forEach((t, i) => g.fillText(t, 12, 52 + i * 19));
+  if (!fliegtNoch(z)) {
+    g.textAlign = 'center'; g.font = '18px system-ui';
+    const anteil = Math.round((z.weite / p.uebungsWeite) * 100);
+    g.fillText(`Fertig: ${zahl(z.weite, 0)} m, das sind ${anteil} % seiner Weite in der Übungswelt.`, leinwand.width / 2, leinwand.height / 2);
+  }
+}
+
+function zeichnePruefKarte() {
+  const p = pruefung;
+  const breiteM = Math.max(500, Math.ceil((Math.max(p.z.weite, p.uebungsWeite) * 1.1 + 50) / 500) * 500);
+  const m = kartenMassstab(breiteM);
+  const g = karte.getContext('2d');
+  const B = karte.width, H = karte.height;
+  g.clearRect(0, 0, B, H);
+  g.fillStyle = '#2c3646'; g.fillRect(0, 0, B, m.ky(W.DECKEN_HOEHE));
+  g.fillStyle = '#7f1d3a'; g.fillRect(0, m.ky(0), B, 8);
+  g.fillStyle = '#e11d48'; g.fillRect(0, m.ky(0), B, 2);
+  g.fillStyle = '#94a3b8';
+  for (const a of p.welt.anker) { if (a.x > breiteM) break; g.fillRect(m.kx(a.x) - 1, m.ky(a.y) - 1, 2, 2); }
+  // gestrichelt: so weit kam er in seiner Übungswelt
+  g.strokeStyle = '#ffffff88'; g.setLineDash([3, 3]);
+  g.beginPath(); g.moveTo(m.kx(p.uebungsWeite), m.ky(W.DECKEN_HOEHE)); g.lineTo(m.kx(p.uebungsWeite), m.ky(0)); g.stroke();
+  g.setLineDash([]);
+  g.strokeStyle = ROT; g.lineWidth = 1.5; zeichneSpur(g, m, p.spur);
+  if (p.z.ende === 'lava') zeichneKreuz(g, m.kx(p.z.x), m.ky(0) - 4);
+  g.fillStyle = '#9fb0c2'; g.font = '10px system-ui'; g.textAlign = 'center';
+  const schritt = breiteM <= 1000 ? 100 : breiteM <= 3000 ? 500 : 1000;
+  for (let x = 0; x <= breiteM; x += schritt) g.fillText(`${x} m`, m.kx(x), H - 4);
+  g.textAlign = 'right'; g.fillText('gestrichelt: seine Weite in der Übungswelt', B - 10, 10);
+}
 
 // ── Zeichnen ──
 function zeichneFlug() {
@@ -239,13 +319,11 @@ function zeichneKarte() {
 
 const EINGABE_NAMEN = ['Höhe', 'Tempo vorn', 'Tempo hoch', 'am Seil', 'Anker voraus'];
 
-function zeichneGehirn() {
+function zeichneGehirn(hirn = gehirne[0], z = zustaende[0], w = welt) {
   const g = hirnBild.getContext('2d');
   const B = hirnBild.width, H = hirnBild.height;
   g.clearRect(0, 0, B, H);
-  const hirn = gehirne[0];
-  const z = zustaende[0];
-  const werte = sieht(z, welt);
+  const werte = sieht(z, w);
   const spalten = [120, 240, 330];
   const ys = (n, i) => 50 + ((i + 0.5) * (H - 70)) / n;
   const knoten = [
@@ -276,13 +354,13 @@ function zeichneGehirn() {
   knoten[0].forEach(([x, y], i) => g.fillText(`${EINGABE_NAMEN[i]} ${zahl(werte[i], 2)}`, x - 12, y + 4));
   g.textAlign = 'left';
   const [ox, oy] = knoten[2][0];
-  const fest = haeltFest(hirn, z, welt);
+  const fest = haeltFest(hirn, z, w);
   g.fillText('festhalten?', ox - 10, oy - 16);
   g.fillStyle = fest ? ROT : '#9fb0c2';
   g.fillText(fest ? 'ja' : 'nein', ox + 12, oy + 4);
 
   g.fillStyle = '#dfe6ee'; g.font = '13px system-ui';
-  g.fillText(`Gehirn des ${generation > 0 ? 'roten' : 'ersten'} Bots: ${zahlDerGewichte(hirn)} Zahlen`, 10, 18);
+  g.fillText(`Gehirn des ${generation > 0 || pruefung ? 'roten' : 'ersten'} Bots: ${zahlDerGewichte(hirn)} Zahlen`, 10, 18);
   g.fillStyle = '#9fb0c2'; g.font = '11px system-ui';
   g.fillText('Linie dick = großes Gewicht · blau = plus · rot = minus', 10, 34);
 }
@@ -292,17 +370,26 @@ let letzteZeit = null;
 function bild(jetzt) {
   const dt = letzteZeit === null ? 0 : Math.min((jetzt - letzteZeit) / 1000, 0.1);
   letzteZeit = jetzt;
+  pruefKnopf.disabled = generation === 0 && !pruefung; // in Generation 0 gibt es noch keinen Sieger
+  // Während einer Prüfung rechnet nur der Prüfling; das Training wartet.
+  const rechne = pruefung ? rechnePruefSchritt : rechneSchritt;
   if (tempo === 'ergebnis') {
     const ende = performance.now() + RECHENZEIT_JE_BILD;
-    while (performance.now() < ende) for (let i = 0; i < 100; i++) rechneSchritt();
+    while (performance.now() < ende) for (let i = 0; i < 100; i++) rechne();
   } else {
     vorrat += dt * tempo;
-    while (vorrat >= W.ZEITSCHRITT) { rechneSchritt(); vorrat -= W.ZEITSCHRITT; }
+    while (vorrat >= W.ZEITSCHRITT) { rechne(); vorrat -= W.ZEITSCHRITT; }
   }
-  zeichneFlug();
+  if (pruefung) {
+    zeichnePruefung();
+    zeichnePruefKarte();
+    zeichneGehirn(pruefung.gehirn, pruefung.z, pruefung.welt);
+  } else {
+    zeichneFlug();
+    zeichneKarte();
+    zeichneGehirn();
+  }
   zeichneKurve();
-  zeichneKarte();
-  zeichneGehirn();
   requestAnimationFrame(bild);
 }
 

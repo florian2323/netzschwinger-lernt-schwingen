@@ -14,3 +14,5 @@ Messpaket: Je Experiment mit festem Zufallsstartwert die Weite des besten und de
 ## Geplante Experimente
 
 - **Stellschrauben (Florian, 21.12.: für später):** Mutationsstärke halbieren oder verdoppeln; nur 2 statt 10 Eltern (Florian beobachtet: Die Bots werden sich mit der Zeit immer ähnlicher); mehr oder weniger versteckte Neuronen.
+- **Zahl der Eltern 2 / 5 / 10.** Vermutung Florian (21.12.): Mit 2 Eltern wird es sehr schnell gut, kommt am Ende aber nicht so weit wie mit 10, weil weniger ausprobiert wird. 5 könnte der beste Mittelweg sein. Messhinweis: Die Besten stoßen schon an die Zeitgrenze (300 s), darum auch Durchschnitt und Generation 10 vergleichen.
+- **Eingaben: Tempo und Flugwinkel statt Tempo vorn und Tempo hoch** (Idee Florian, 21.12.: Ein Mensch schätzt eher Tempo und Winkel als zwei getrennte Richtungen). Variante dazu: der Winkel des Seils (wie weit es nach vorn zeigt), den auch die einfache Handregel nutzt.
