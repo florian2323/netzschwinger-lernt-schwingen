@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run --passWithNoTests",
-    "trainieren": "node welten/1-seite/trainieren.js"
+    "trainieren": "node welten/1-seite/trainieren.js",
+    "auswendig-test": "node welten/1-seite/auswendig-test.js"
   },
   "devDependencies": {
     "vite": "^8.4.1",
