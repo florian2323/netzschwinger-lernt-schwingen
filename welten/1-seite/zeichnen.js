@@ -25,9 +25,11 @@ export function zeichneWelt(g, welt, kameraX, hervorheben = -1) {
   g.fillStyle = '#2c3646';
   g.fillRect(0, 0, B, sy(W.DECKEN_HOEHE));
 
-  g.fillStyle = '#c2410c';
+  g.fillStyle = '#7f1d3a'; // Lava: dunkelrot, oben leuchtend rot (kein Orange, Florian 21.12.)
   g.fillRect(0, sy(0), B, H - sy(0));
-  g.fillStyle = '#fed7aa';
+  g.fillStyle = '#e11d48';
+  g.fillRect(0, sy(0), B, 3);
+  g.fillStyle = '#fecdd3';
   g.font = '11px system-ui';
   g.textAlign = 'center';
   const abstand = 10;
