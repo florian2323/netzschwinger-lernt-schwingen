@@ -15,3 +15,7 @@ Begriffe in Klartext, mit einem Beispiel aus diesem Projekt. Wächst mit Florian
 **Startwert (Seed):** Die Zahl, mit der der Zufall beginnt. Gleicher Startwert ergibt die gleiche Folge von „Zufallszahlen“, also die gleiche Welt und die gleiche Lernkurve. So sind Experimente vergleichbar. *Beispiel:* Welt 1 hat immer dieselben Anker.
 
 **Zeitschritt:** Der Computer rechnet die Bewegung nicht fließend, sondern in kleinen Sprüngen, hier 1/120 Sekunde. Je kleiner der Sprung, desto genauer, aber desto mehr Rechenarbeit. *Beispiel:* Mit 1/120 s verliert ein Pendel in 20 s etwa 1,7 % seines Schwungs (gemessen), obwohl es in der echten Welt ohne Luft nichts verlieren würde.
+
+**Auswendiglernen (Überanpassung, englisch „overfitting“):** Der Bot wird in der Welt gut, in der er übt, und versagt in einer neuen. Er hat dann nicht „schwingen“ gelernt, sondern „bei 312 m loslassen“. *Beispiel:* Der beste Bot aus Welt 1 kam dort 1365 m weit, in Welt 6 nur 15 m (gemessen 21.12.). Man merkt es nur, wenn man in Welten prüft, die der Bot nie gesehen hat.
+
+**Schlupfloch (englisch „specification gaming“):** Der Bot findet einen Weg zu hoher Bewertung, an den beim Bau der Regeln niemand gedacht hat. Er macht genau, was belohnt wird, nicht, was gemeint war. *Beispiel:* Unsere Bots lassen das Seil fast in jedem Rechenschritt los und hängen es neu ein („flattern“) und gleiten so durch die Welt. Ein Mensch schafft das mit der Leertaste nicht.

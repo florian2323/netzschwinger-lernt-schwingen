@@ -60,6 +60,19 @@ describe('Welt, Stufe 1', () => {
     for (const startwert of [1, 2, 3]) expect(spiele(W.baueWelt(startwert), regel).weite).toBeGreaterThan(100);
   });
 
+  it('Nachladezeit: Nach dem Loslassen hängt sich das Seil erst nach Ablauf wieder ein', () => {
+    const welt = W.baueWelt(1, { nachladezeit: 0.3 });
+    let z = W.schritt(W.startZustand(), welt, true);
+    z = W.schritt(z, welt, false);
+    const losgelassen = z.zeit;
+    while (z.zeit - losgelassen < 0.29) {
+      z = W.schritt(z, welt, true);
+      expect(z.anker).toBe(null);
+    }
+    for (let i = 0; i < 5; i++) z = W.schritt(z, welt, true);
+    expect(z.anker).not.toBe(null);
+  });
+
   it('Gleicher Startwert ergibt die gleiche Welt, anderer eine andere', () => {
     expect(W.baueWelt(7)).toEqual(W.baueWelt(7));
     expect(W.baueWelt(7)).not.toEqual(W.baueWelt(8));

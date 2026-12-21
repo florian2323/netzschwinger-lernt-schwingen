@@ -2,7 +2,7 @@
 // Reine Funktionen: Zustand rein, Zustand raus. Kein Browser nötig, damit Tests und Training ohne Anzeige laufen.
 // Koordinaten in Metern: x zählt nach rechts, y ist die Höhe über der Lava (Lava bei y = 0).
 
-import { zufallsQuelle } from './zufall.js';
+import { zufallsQuelle } from '../../gehirn/zufall.js';
 
 // ── Stellschrauben der Welt ──────────────────────────────────────────────────
 export const DECKEN_HOEHE = 40;       // m über der Lava; dort hängen die Anker. Größer: längere Seile, weitere Schwünge, mehr Zeit bis zur Lava.
@@ -16,15 +16,16 @@ export const ZEITSCHRITT = 1 / 120;   // s je Rechenschritt. Größer: schneller
 export const GEDULD = 5;              // s ohne Fortschritt, dann endet das Leben. Kleiner: Bots, die nur hin und her pendeln, fliegen früher raus.
 export const FORTSCHRITT_MIN = 0.5;   // m: so viel weiter rechts als bisher zählt als Fortschritt.
 export const WELT_LAENGE = 3000;      // m, so weit reichen die Anker.
+export const NACHLADEZEIT = 0;        // s nach dem Loslassen, bevor ein neues Seil geht. 0 = sofort (Bots können dann flattern: loslassen und neu einhängen in jedem Schritt). Größer: jedes Loslassen ist eine echte Entscheidung.
 
 // Baut die Anker an der Decke. Gleicher Startwert = gleiche Welt.
-export function baueWelt(startwert) {
+export function baueWelt(startwert, { nachladezeit = NACHLADEZEIT } = {}) {
   const zufall = zufallsQuelle(startwert);
   const anker = [];
   for (let x = ERSTER_ANKER; x < WELT_LAENGE; x += ANKER_ABSTAND_MIN + zufall() * (ANKER_ABSTAND_MAX - ANKER_ABSTAND_MIN)) {
     anker.push({ x, y: DECKEN_HOEHE });
   }
-  return { anker };
+  return { anker, nachladezeit };
 }
 
 // Der Bot steht auf der Plattform und springt mit ABSPRUNG_TEMPO nach rechts ab.
@@ -39,6 +40,7 @@ export function startZustand() {
     fortschrittsMarke: 0,       // m, ab hier zählt neuer Fortschritt
     zeitFortschritt: 0,         // s, wann zuletzt Fortschritt war
     ende: null,                 // null, 'lava' oder 'geduld'
+    losgelassenAm: -Infinity,   // s, wann zuletzt das Seil gelöst wurde (für die Nachladezeit)
   };
 }
 
@@ -85,11 +87,12 @@ export function bewege(k, ankerPunkt, seilLaenge, dt) {
 // Das ist die einzige Entscheidung, die der Spieler trifft, ob Mensch oder Bot.
 export function schritt(z, welt, festhalten) {
   if (z.ende) return z;
-  let { anker, seilLaenge } = z;
+  let { anker, seilLaenge, losgelassenAm } = z;
 
   if (!festhalten) {
+    if (anker !== null) losgelassenAm = z.zeit;
     anker = null;
-  } else if (anker === null) {
+  } else if (anker === null && z.zeit - losgelassenAm >= welt.nachladezeit) {
     // Einhängen: Das Seil spannt sich zum nächsten Anker rechts. Länge = Abstand jetzt, also kein Ruck.
     const i = naechsterAnker(welt, z.x);
     if (i >= 0) {
@@ -113,7 +116,7 @@ export function schritt(z, welt, festhalten) {
   return {
     ...k,
     y: Math.max(k.y, 0),
-    anker, seilLaenge, zeit,
+    anker, seilLaenge, zeit, losgelassenAm,
     weite: Math.max(z.weite, k.x),
     fortschrittsMarke, zeitFortschritt, ende,
   };

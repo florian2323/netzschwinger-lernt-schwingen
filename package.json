@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "trainieren": "node welten/1-seite/trainieren.js"
   },
   "devDependencies": {
     "vite": "^8.4.1",
