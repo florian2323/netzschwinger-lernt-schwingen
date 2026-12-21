@@ -21,6 +21,7 @@ const hirnBild = document.getElementById('gehirn');
 const karte = document.getElementById('karte');
 
 let tempo = 10;
+let pausiert = false;
 let nachladezeit = W.NACHLADEZEIT;
 let welt, zufall, gehirne, zustaende, generation, verlauf, rekord, kameraX, vorrat;
 let spuren;     // je Bot der aktuellen Generation: [x, y, x, y, …] in m
@@ -117,6 +118,15 @@ function beendePruefung() {
   pruefKnopf.textContent = 'Der beste Bot in einer fremden, neuen Welt';
 }
 pruefKnopf.addEventListener('click', starteBotPruefung);
+
+const pauseKnopf = document.getElementById('pause');
+function schaltePause() {
+  pausiert = !pausiert;
+  pauseKnopf.textContent = pausiert ? 'Weiter' : 'Pause';
+  pauseKnopf.classList.toggle('an', pausiert);
+}
+pauseKnopf.addEventListener('click', schaltePause);
+addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); schaltePause(); } });
 zurueckKnopf.addEventListener('click', beendePruefung);
 
 function rechnePruefSchritt() {
@@ -373,7 +383,9 @@ function bild(jetzt) {
   pruefKnopf.disabled = generation === 0 && !pruefung; // in Generation 0 gibt es noch keinen Sieger
   // Während einer Prüfung rechnet nur der Prüfling; das Training wartet.
   const rechne = pruefung ? rechnePruefSchritt : rechneSchritt;
-  if (tempo === 'ergebnis') {
+  if (pausiert) {
+    // nichts rechnen, nur das stehende Bild zeichnen
+  } else if (tempo === 'ergebnis') {
     const ende = performance.now() + RECHENZEIT_JE_BILD;
     while (performance.now() < ende) for (let i = 0; i < 100; i++) rechne();
   } else {
