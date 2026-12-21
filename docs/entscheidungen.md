@@ -5,9 +5,7 @@ Zu jeder Frage: Hintergrund, Optionen mit Vor- und Nachteilen, Vorschlag, wie le
 
 ## Offen
 
-Offene Fragen stehen als GitHub-Issues mit Markierung `florian`:
-
-- [#1 Spielidee Stufe 1 bestätigen](https://github.com/florian2323/netzschwinger-lernt-schwingen/issues/1) (mit Nebenfrage Nachschlagewerk)
+Offene Fragen stehen als GitHub-Issues mit Markierung `florian`. Zurzeit keine.
 
 ## Stufen verstanden
 
@@ -18,4 +16,5 @@ Offene Fragen stehen als GitHub-Issues mit Markierung `florian`:
 
 ## Erledigt
 
+- 2026-12-21: Spielidee Stufe 1 bestätigt: Seitenansicht, Anker an der Decke (Abstand 10–30 m), Lava 40 m tiefer, Bewertung = Weite, Leben endet in der Lava oder nach 5 s ohne Fortschritt. **Seil hängt sich automatisch** an den nächsten Anker rechts; die einzige Entscheidung ist „am Seil bleiben oder nicht“. Selbst zielen ist das erste Experiment danach. Nachschlagewerk: ja (`docs/nachschlagewerk.md`). (Florian, Issue #1)
 - 2026-12-06: Eigenes Repo, öffentlich, Name „netzschwinger-lernt-schwingen“; vier Stufen; zuerst Neuroevolution, später Reinforcement Learning zum Vergleich; Lernen wichtiger als Ergebnis (Florian).

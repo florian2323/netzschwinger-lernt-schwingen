@@ -30,12 +30,13 @@ Eins nach dem anderen: Die nächste Welt beginnt erst, wenn Florian die vorige a
 ## Befehle
 - Installieren: `npm install`
 - Tests: `npm test` (geprüft 2026-12-06, ohne Tests grün)
-- Entwicklungsserver: `npm run dev` (http://localhost:5173), Bauen: `npm run build`; beide erst ab Stufe 1, wenn `index.html` existiert
+- Entwicklungsserver: `npm run dev` (http://localhost:5174, eigener Port neben netzschwinger-nyc), Bauen: `npm run build`
 
 ## Struktur
 - `gehirn/` – neuronales Netz und Züchten; für alle Welten gleich (entsteht mit Stufe 1)
 - `welten/<n>-<name>/` – je Welt Spiel, Physik und Anzeige (entsteht mit ihrer Stufe)
 - `lektionen/` – Florians Notizen je Stufe, in seinen Worten
+- `docs/nachschlagewerk.md` – Begriffe in Klartext mit Beispiel; wächst mit Florians Fragen
 - `docs/entscheidungen.md` – die eine Stelle, an der alles steht, was auf Florian wartet
 - `docs/grundsaetze.md` – Maßstäbe für Geschmacksfragen (Aussehen, Anzeige)
 - `docs/lernkurve.md` – Messpaket: wie gut der beste Bot nach N Generationen ist, je Experiment
