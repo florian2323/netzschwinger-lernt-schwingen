@@ -1,7 +1,7 @@
 // Zeichnet die Welt von der Seite. Nur Anzeige, keine Spielregeln.
 import * as W from './welt.js';
 
-const PIXEL_JE_METER = 12;
+export const PIXEL_JE_METER = 12;
 const RAND_OBEN = 30;    // px über der Decke
 export const BOT_LINKS = 300; // px: an dieser Stelle steht der verfolgte Bot, die Welt läuft unter ihm durch
 

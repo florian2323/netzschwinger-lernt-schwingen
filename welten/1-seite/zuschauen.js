@@ -6,19 +6,24 @@ import { ZAHL_BOTS, ELTERN, MUTATIONS_STAERKE, VERSTECKTE, WELT_NUMMER, STARTWER
 import { neuesGehirn, zahlDerGewichte } from '../../gehirn/netz.js';
 import { naechsteGeneration } from '../../gehirn/zuechten.js';
 import { zufallsQuelle } from '../../gehirn/zufall.js';
-import { zeichneWelt, zeichneBot, kameraFuer, zahl, FIGUR } from './zeichnen.js';
+import { zeichneWelt, zeichneBot, kameraFuer, zahl, FIGUR, PIXEL_JE_METER } from './zeichnen.js';
 
 const DEINE_BESTWEITE = 700; // m, Florian selbst gespielt am 21.12. (Nachladezeit 0). Als Vergleichslinie in der Lernkurve.
+const ALTE_SPUREN = 10;   // so viele frühere Generationen bleiben blass in der Übersicht stehen (Florian, 21.12.)
+const SPUR_ABSTAND = 1.5; // m: so weit muss ein Bot sich bewegen, bis seine Spur einen neuen Punkt bekommt (spart Rechenzeit)
 const RECHENZEIT_JE_BILD = 25; // ms, bei „nur Ergebnis“: so lange wird je Bild gerechnet, dann gezeichnet
 
-const ROT = FIGUR.rot, BLAU = FIGUR.blau;
+const ROT = FIGUR.rot, BLAU = FIGUR.blau, LILA = '#a78bfa';
 const leinwand = document.getElementById('welt');
 const kurve = document.getElementById('kurve');
 const hirnBild = document.getElementById('gehirn');
+const karte = document.getElementById('karte');
 
 let tempo = 10;
 let nachladezeit = W.NACHLADEZEIT;
 let welt, zufall, gehirne, zustaende, generation, verlauf, rekord, kameraX, vorrat;
+let spuren;     // je Bot der aktuellen Generation: [x, y, x, y, …] in m
+let alte;       // frühere Generationen: { spuren, enden }, die neueste zuletzt
 
 function neuStart() {
   welt = W.baueWelt(WELT_NUMMER, { nachladezeit });
@@ -27,11 +32,14 @@ function neuStart() {
   generation = 0;
   verlauf = [];
   rekord = 0;
+  alte = [];
+  kartenCacheGueltig = false;
   starteGeneration();
 }
 
 function starteGeneration() {
   zustaende = gehirne.map(() => W.startZustand());
+  spuren = zustaende.map((z) => [z.x, z.y]);
   kameraX = kameraFuer(0);
   vorrat = 0;
 }
@@ -44,7 +52,9 @@ function rechneSchritt() {
   for (let i = 0; i < zustaende.length; i++) {
     const z = zustaende[i];
     if (!fliegtNoch(z)) continue;
-    zustaende[i] = W.schritt(z, welt, haeltFest(gehirne[i], z, welt));
+    const neu = (zustaende[i] = W.schritt(z, welt, haeltFest(gehirne[i], z, welt)));
+    const s = spuren[i];
+    if (!fliegtNoch(neu) || Math.abs(neu.x - s[s.length - 2]) + Math.abs(neu.y - s[s.length - 1]) >= SPUR_ABSTAND) s.push(neu.x, neu.y);
     lebend++;
   }
   if (lebend === 0) generationFertig();
@@ -58,6 +68,9 @@ function generationFertig() {
   rekord = Math.max(rekord, best);
   // Die nächste Generation beginnt mit den Eltern, der Beste steht vorn: Er ist der rote Bot.
   gehirne = naechsteGeneration(bewertet, zufall, { eltern: ELTERN, mutationsStaerke: MUTATIONS_STAERKE });
+  alte.push({ spuren, enden: zustaende.map((z) => ({ x: z.x, lava: z.ende === 'lava' })) });
+  if (alte.length > ALTE_SPUREN) alte.shift();
+  kartenCacheGueltig = false;
   generation++;
   starteGeneration();
 }
@@ -148,6 +161,79 @@ function zeichneKurve() {
   g.fillStyle = BLAU; g.fillText('■ Durchschnitt aller Bots', L + 170, 18);
 }
 
+// Übersicht: die ganze Strecke klein, mit den Spuren der Bots.
+// Frühere Generationen ändern sich nicht mehr: Sie werden einmal in ein Hintergrundbild gezeichnet (schneller).
+const kartenCache = document.createElement('canvas');
+kartenCache.width = karte.width; kartenCache.height = karte.height;
+let kartenCacheGueltig = false, kartenCacheBreite = 0;
+
+function kartenMassstab(breiteM) {
+  const B = karte.width, H = karte.height;
+  return {
+    kx: (x) => 10 + (x / breiteM) * (B - 20),
+    ky: (y) => 12 + (W.DECKEN_HOEHE - y) * ((H - 34) / W.DECKEN_HOEHE), // Höhe gestaucht: 40 m → 76 px
+  };
+}
+function zeichneSpur(g, m, p) {
+  if (p.length < 4) return;
+  g.beginPath(); g.moveTo(m.kx(p[0]), m.ky(p[1]));
+  for (let i = 2; i < p.length; i += 2) g.lineTo(m.kx(p[i]), m.ky(p[i + 1]));
+  g.stroke();
+}
+function zeichneKreuz(g, x, y) {
+  g.beginPath(); g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); g.moveTo(x + 3, y - 3); g.lineTo(x - 3, y + 3); g.stroke();
+}
+
+function zeichneKartenHintergrund(breiteM, m) {
+  const g = kartenCache.getContext('2d');
+  const B = karte.width, H = karte.height;
+  g.clearRect(0, 0, B, H);
+  g.fillStyle = '#2c3646'; g.fillRect(0, 0, B, m.ky(W.DECKEN_HOEHE));
+  g.fillStyle = '#7f1d3a'; g.fillRect(0, m.ky(0), B, 8);
+  g.fillStyle = '#e11d48'; g.fillRect(0, m.ky(0), B, 2);
+  g.fillStyle = '#94a3b8';
+  for (const a of welt.anker) {
+    if (a.x > breiteM) break;
+    g.fillRect(m.kx(a.x) - 1, m.ky(a.y) - 1, 2, 2);
+  }
+  g.fillStyle = '#9fb0c2'; g.font = '10px system-ui'; g.textAlign = 'center';
+  const schritt = breiteM <= 1000 ? 100 : breiteM <= 3000 ? 500 : 1000;
+  for (let x = 0; x <= breiteM; x += schritt) g.fillText(`${x} m`, m.kx(x), H - 4);
+  // frühere Generationen: je älter, desto blasser
+  g.strokeStyle = LILA; g.lineWidth = 1;
+  alte.forEach((gen, k) => {
+    const alter = alte.length - k; // 1 = vorige Generation
+    g.globalAlpha = 0.45 * (1 - (alter - 1) / ALTE_SPUREN);
+    gen.spuren.forEach((s) => zeichneSpur(g, m, s));
+    gen.enden.forEach((e) => e.lava && zeichneKreuz(g, m.kx(e.x), m.ky(0) - 4));
+  });
+  g.globalAlpha = 1;
+}
+
+function zeichneKarte() {
+  const weitester = Math.max(rekord, ...zustaende.map((z) => z.weite));
+  const breiteM = Math.max(500, Math.ceil((weitester * 1.1 + 50) / 500) * 500); // wächst mit dem Rekord
+  const m = kartenMassstab(breiteM);
+  if (!kartenCacheGueltig || breiteM !== kartenCacheBreite) {
+    zeichneKartenHintergrund(breiteM, m);
+    kartenCacheGueltig = true; kartenCacheBreite = breiteM;
+  }
+  const g = karte.getContext('2d');
+  g.clearRect(0, 0, karte.width, karte.height);
+  g.drawImage(kartenCache, 0, 0);
+
+  g.lineWidth = 1; g.strokeStyle = BLAU; g.globalAlpha = 0.55;
+  spuren.forEach((s, i) => { if (!(i === 0 && generation > 0)) zeichneSpur(g, m, s); });
+  zustaende.forEach((z) => z.ende === 'lava' && zeichneKreuz(g, m.kx(z.x), m.ky(0) - 4));
+  g.globalAlpha = 1;
+  if (generation > 0) { g.strokeStyle = ROT; g.lineWidth = 1.5; zeichneSpur(g, m, spuren[0]); }
+
+  // weißer Rahmen: was die große Ansicht gerade zeigt
+  g.strokeStyle = '#ffffffaa'; g.lineWidth = 1;
+  const links = m.kx(kameraX), rechts = m.kx(kameraX + leinwand.width / PIXEL_JE_METER);
+  g.strokeRect(links, m.ky(W.DECKEN_HOEHE), Math.max(2, rechts - links), m.ky(0) - m.ky(W.DECKEN_HOEHE));
+}
+
 const EINGABE_NAMEN = ['Höhe', 'Tempo vorn', 'Tempo hoch', 'am Seil', 'Anker voraus'];
 
 function zeichneGehirn() {
@@ -212,6 +298,7 @@ function bild(jetzt) {
   }
   zeichneFlug();
   zeichneKurve();
+  zeichneKarte();
   zeichneGehirn();
   requestAnimationFrame(bild);
 }
