@@ -15,8 +15,8 @@ export const SCHWERKRAFT = 9.81;      // m/s², wie auf der Erde. Größer: alle
 export const ZEITSCHRITT = 1 / 120;   // s je Rechenschritt. Größer: schneller gerechnet, aber ungenauer (das Pendel gewinnt oder verliert Schwung).
 export const GEDULD = 5;              // s ohne Fortschritt, dann endet das Leben. Kleiner: Bots, die nur hin und her pendeln, fliegen früher raus.
 export const FORTSCHRITT_MIN = 0.5;   // m: so viel weiter rechts als bisher zählt als Fortschritt.
-export const WELT_LAENGE = 3000;      // m, so weit reichen die Anker.
-export const NACHLADEZEIT = 0;        // s nach dem Loslassen, bevor ein neues Seil geht. 0 = sofort (Bots können dann flattern: loslassen und neu einhängen in jedem Schritt). Größer: jedes Loslassen ist eine echte Entscheidung.
+export const WELT_LAENGE = 10000;     // m, so weit reichen die Anker. Muss weiter sein, als die Besten in der Zeitgrenze kommen, sonst ist die Messung gedeckelt.
+export const NACHLADEZEIT = 0.3;      // s nach dem Loslassen, bevor ein neues Seil geht (Florian, 21.12.: 0,3 s). 0 = sofort: Bots können dann flattern (loslassen und neu einhängen in jedem Rechenschritt). Größer: jedes Loslassen ist eine echte Entscheidung.
 
 // Baut die Anker an der Decke. Gleicher Startwert = gleiche Welt.
 export function baueWelt(startwert, { nachladezeit = NACHLADEZEIT } = {}) {
