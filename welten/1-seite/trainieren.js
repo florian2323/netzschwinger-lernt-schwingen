@@ -5,16 +5,11 @@ import { ZAHL_EINGABEN, MAX_FLUGZEIT, fliege } from './bot.js';
 import { neuesGehirn, zahlDerGewichte } from '../../gehirn/netz.js';
 import { naechsteGeneration } from '../../gehirn/zuechten.js';
 import { zufallsQuelle } from '../../gehirn/zufall.js';
+import { ZAHL_BOTS, ELTERN, MUTATIONS_STAERKE, VERSTECKTE, WELT_NUMMER, STARTWERT } from './zucht.js';
 
-// ── Stellschrauben (Florian dreht hier) ──────────────────────────────────────
-const ZAHL_BOTS = 50;          // je Generation. Mehr: mehr verschiedene Versuche, aber langsamer.
-const ELTERN = 10;             // so viele der Besten bleiben und werden Eltern. Wenige: schneller Fortschritt, aber alle werden sich ähnlich (Sackgasse droht). Viele: langsamer, aber vielfältiger.
-const MUTATIONS_STAERKE = 0.2; // jedes Gewicht der Kinder verschiebt sich um bis zu ± so viel. Größer: mutigere Sprünge, aber Gutes geht leichter kaputt.
-const VERSTECKTE = 6;          // Neuronen in der Mitte. Mehr: kann kompliziertere Regeln lernen, braucht aber mehr Gewichte zum Einstellen.
+// Stellschrauben fürs Züchten: zucht.js. Hier nur, was das Training ohne Anzeige betrifft.
 const GENERATIONEN = 200;
-const WELT_NUMMER = 1;         // in dieser Welt wird geübt
 const NACHLADEZEIT = Number(process.argv[2] ?? W.NACHLADEZEIT); // s, siehe welt.js; zum Vergleichen: npm run trainieren -- 0.3
-const STARTWERT = 1;           // Zufall für Gehirne und Mutation. Gleicher Wert = gleiche Lernkurve.
 const FREMDE_WELTEN = [2, 3, 4, 5, 6]; // am Ende: Wie weit kommt der beste Bot in Welten, die er nie gesehen hat?
 
 const MESSPUNKTE = [0, 10, 50, 200];

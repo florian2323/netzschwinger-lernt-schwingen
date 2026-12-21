@@ -3,7 +3,7 @@ import * as W from './welt.js';
 import { denke } from '../../gehirn/netz.js';
 
 // ── Stellschrauben ──
-export const MAX_FLUGZEIT = 120; // s Spielzeit je Flug. Größer: sehr gute Bots dürfen weiter kommen, Training dauert länger.
+export const MAX_FLUGZEIT = 300; // s Spielzeit je Flug. Größer: sehr gute Bots dürfen weiter kommen, Training dauert länger.
 export const ZAHL_EINGABEN = 5;
 
 // Was der Bot sieht: 5 Zahlen, grob auf den Bereich −1 bis +1 gebracht, damit keine Eingabe alle anderen übertönt.

@@ -67,8 +67,8 @@ Die wichtigste Qualität ist: Lernt der Bot, und versteht Florian, warum? Gemess
 - Was Stunden dauert, vorher sagen und Alternativen nennen.
 
 ## Agent-Grenzen
-- Darf ohne Rückfrage: Code lesen, Tests und Entwicklungsserver starten, kurze Trainingsläufe (unter etwa 5 Minuten), lokal committen.
-- Nur nach Rückfrage: push (veröffentlicht, das Repo ist öffentlich), neue Abhängigkeiten, lange Trainingsläufe, Änderungen an Stellschrauben, die Florian gesetzt hat, Löschen von Lernkurven-Einträgen.
+- Darf ohne Rückfrage: Code lesen, Tests und Entwicklungsserver starten, kurze Trainingsläufe (unter etwa 5 Minuten), git push.
+- Nur nach Rückfrage: neue Abhängigkeiten, lange Trainingsläufe, Änderungen an Stellschrauben, die Florian gesetzt hat, Löschen von Lernkurven-Einträgen.
 - Nie: `.env` lesen, force-push, `git reset --hard`, Code aus `netzschwinger-nyc` dort ändern (nur lesen oder übernehmen).
 - Im Zweifel: Was sich nicht in etwa einer Minute rückgängig machen lässt, wartet auf Freigabe.
 - Logins erledigt nur Florian; Passwörter nie in den Chat.

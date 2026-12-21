@@ -16,5 +16,6 @@ Offene Fragen stehen als GitHub-Issues mit Markierung `florian`. Zurzeit keine.
 
 ## Erledigt
 
+- 2026-12-21: Figur der Bots: eigene Spinne „Achtauge“ (Entwurf A): schwarzer Körper, acht lila Beine, vier Augen. Augenfarbe = Rolle: rot = Bester der vorigen Generation, blau = übrige Bots, rosa = Florians Figur. Farben rot, blau, lila, rosa, schwarz, weiß; **kein Orange** (nur die Lava). Keine Nachbildung bekannter Superhelden-Augen oder -Muster (Grundsatz 3). (Florian)
 - 2026-12-21: Spielidee Stufe 1 bestätigt: Seitenansicht, Anker an der Decke (Abstand 10–30 m), Lava 40 m tiefer, Bewertung = Weite, Leben endet in der Lava oder nach 5 s ohne Fortschritt. **Seil hängt sich automatisch** an den nächsten Anker rechts; die einzige Entscheidung ist „am Seil bleiben oder nicht“. Selbst zielen ist das erste Experiment danach. Nachschlagewerk: ja (`docs/nachschlagewerk.md`). (Florian, Issue #1)
 - 2026-12-06: Eigenes Repo, öffentlich, Name „netzschwinger-lernt-schwingen“; vier Stufen; zuerst Neuroevolution, später Reinforcement Learning zum Vergleich; Lernen wichtiger als Ergebnis (Florian).
