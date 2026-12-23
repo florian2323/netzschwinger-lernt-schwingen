@@ -10,6 +10,7 @@ import { zufallsQuelle } from '../../gehirn/zufall.js';
 export const SEIL_TEMPO = 4;               // m/s, so schnell wird das Seil kürzer (oder länger). Größer: stärkerer Schaukeltrick, aber schwerer zu dosieren.
 export const SEIL_MIN = 2;                 // m, kürzer geht das Seil nicht.
 export const SEIL_MAX = 40;                // m, länger lässt es sich nicht nachlassen (so tief ist die Lava unter der Decke).
+export const EINZIEH_WECHSEL = 0.05;    // s: so lange gilt eine Entscheidung „einziehen oder nicht“ mindestens, bevor sie wechseln darf (Florian, 23.12.: höchstens 10 Tastendrücke pro Sekunde wie ein Mensch). 0 = Bots können 120-mal pro Sekunde wechseln und das Einziehen beliebig fein dosieren.
 export const HINDERNIS_ABSTAND_MIN = 30;   // m zwischen zwei Hindernissen. Kleiner: dichter, schwerer.
 export const HINDERNIS_ABSTAND_MAX = 60;   // m
 export const HINDERNIS_LAENGE_MIN = 5;     // m, so weit ragt ein Hindernis mindestens in den Raum (von oben oder unten).
@@ -20,8 +21,8 @@ export const BOT_RADIUS = 0.5;             // m, so dick ist die Spinne beim Ans
 
 // Baut Anker (genau wie Welt 1) und Hindernisse. Gleicher Startwert = gleiche Welt.
 // Hindernisse abwechselnd oben (Stacheln) und unten (Säule). bis = Höhe der Spitze in m über der Lava.
-export function baueWelt(startwert, { seilTempo = SEIL_TEMPO, einziehen = true, hindernisse = true, ...rest } = {}) {
-  const welt = { ...W1.baueWelt(startwert, rest), seilTempo, einziehen, hindernisse: [] };
+export function baueWelt(startwert, { seilTempo = SEIL_TEMPO, einziehen = true, hindernisse = true, einziehWechsel = EINZIEH_WECHSEL, ...rest } = {}) {
+  const welt = { ...W1.baueWelt(startwert, rest), seilTempo, einziehen, einziehWechsel, hindernisse: [] };
   if (!hindernisse) return welt;
   const zufall = zufallsQuelle(startwert + 1000); // eigener Zufall, damit die Anker gleich bleiben wie in Welt 1
   const zwischen = (a, b) => a + zufall() * (b - a);
@@ -33,7 +34,8 @@ export function baueWelt(startwert, { seilTempo = SEIL_TEMPO, einziehen = true, 
   }
   return welt;
 }
-export const startZustand = W1.startZustand;
+// Wie Welt 1, dazu: was gerade mit dem Seil passiert (-1 einziehen, 0 nichts, +1 nachlassen) und seit wann.
+export const startZustand = () => ({ ...W1.startZustand(), seil: 0, seilWechselAm: -Infinity });
 
 // Berührt ein Bot an Stelle (x, y) ein Hindernis?
 export function stoesstAn(welt, x, y) {
@@ -64,13 +66,16 @@ export function aendereSeil(k, anker, alt, neu) {
 }
 
 // Ein Zeitschritt. seil: -1 = einziehen, 0 = nichts, +1 = nachlassen.
-export function schritt(z, welt, festhalten, seil = 0) {
+// Ein Wechsel gilt erst, wenn die letzte Seil-Entscheidung mindestens EINZIEH_WECHSEL alt ist; sonst bleibt die alte.
+export function schritt(z, welt, festhalten, gewuenscht = 0) {
+  let { seil, seilWechselAm } = z;
+  if (gewuenscht !== seil && z.zeit - seilWechselAm >= welt.einziehWechsel) { seil = gewuenscht; seilWechselAm = z.zeit; }
   let zz = z;
   if (welt.einziehen && seil !== 0 && !z.ende && z.anker !== null && festhalten) {
     const neu = Math.min(SEIL_MAX, Math.max(SEIL_MIN, z.seilLaenge + seil * welt.seilTempo * W1.ZEITSCHRITT));
     zz = { ...z, ...aendereSeil(z, welt.anker[z.anker], z.seilLaenge, neu), seilLaenge: neu };
   }
-  const n = W1.schritt(zz, welt, festhalten);
+  const n = { ...W1.schritt(zz, welt, festhalten), seil, seilWechselAm };
   if (!n.ende && stoesstAn(welt, n.x, n.y)) return { ...n, ende: 'hindernis' };
   return n;
 }

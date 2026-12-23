@@ -27,7 +27,21 @@ describe('Welt 2: Seil einziehen', () => {
       a = W1.schritt(a, w1, halten);
       b = W2.schritt(b, w2, halten, 0);
     }
-    expect(b).toEqual(a);
+    const { seil, seilWechselAm, ...ohneSeil } = b;
+    expect(ohneSeil).toEqual(a);
+  });
+
+  it('Seil-Entscheidung wechselt höchstens alle 0,05 s (wie ein Mensch, 10 Tastendrücke pro Sekunde)', () => {
+    const welt = W2.baueWelt(1);
+    let z = W2.schritt(W2.startZustand(), welt, true);
+    let wechsel = 0;
+    for (let i = 0; i < 120; i++) { // 1 s, Bot will in jedem Schritt umschalten
+      const vorher = z.seil;
+      z = W2.schritt(z, welt, true, i % 2 ? -1 : 0);
+      if (z.seil !== vorher) wechsel++;
+    }
+    expect(wechsel).toBeLessThanOrEqual(1 / W2.EINZIEH_WECHSEL + 1);
+    expect(wechsel).toBeGreaterThan(10);
   });
 
   it('Seil bleibt zwischen SEIL_MIN und SEIL_MAX', () => {
@@ -97,7 +111,8 @@ describe('Welt 2: Hindernisse', () => {
 
   it('Einziehen aus: Pfeil hoch ändert nichts', () => {
     const welt = W2.baueWelt(1, { einziehen: false });
+    const ohneSeil = ({ seil, seilWechselAm, ...rest }) => rest; // nur der Wunsch steht im Zustand, die Bewegung ist gleich
     const a = spiele(welt, () => [true, 0], 3), b = spiele(welt, () => [true, -1], 3);
-    expect(b).toEqual(a);
+    expect(ohneSeil(b)).toEqual(ohneSeil(a));
   });
 });
