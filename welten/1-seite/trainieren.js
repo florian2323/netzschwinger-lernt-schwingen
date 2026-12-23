@@ -5,14 +5,15 @@ import { ZAHL_EINGABEN, MAX_FLUGZEIT, fliege } from './bot.js';
 import { neuesGehirn, zahlDerGewichte } from '../../gehirn/netz.js';
 import { naechsteGeneration } from '../../gehirn/zuechten.js';
 import { zufallsQuelle } from '../../gehirn/zufall.js';
-import { ZAHL_BOTS, ELTERN, MUTATIONS_STAERKE, VERSTECKTE, WELT_NUMMER, STARTWERT } from './zucht.js';
+import { ZAHL_BOTS, ELTERN, MUTATIONS_STAERKE, VERSTECKTE as VERSTECKTE_STANDARD, WELT_NUMMER, STARTWERT } from './zucht.js';
 
 // Stellschrauben fürs Züchten: zucht.js. Hier nur, was das Training ohne Anzeige betrifft.
-const GENERATIONEN = 200;
+const GENERATIONEN = 50; // Florian, 23.12.: 200 bringt nichts, die Besten stoßen vorher an Zeitgrenze oder Weltende
 const NACHLADEZEIT = Number(process.argv[2] ?? W.NACHLADEZEIT); // s, siehe welt.js; zum Vergleichen: npm run trainieren -- 0.3
+const VERSTECKTE = Number(process.argv[3] ?? VERSTECKTE_STANDARD); // zum Vergleichen ohne zucht.js zu ändern: npm run trainieren -- 0.3 100
 const FREMDE_WELTEN = [2, 3, 4, 5, 6]; // am Ende: Wie weit kommt der beste Bot in Welten, die er nie gesehen hat?
 
-const MESSPUNKTE = [0, 10, 50, 200];
+const MESSPUNKTE = [0, 10, 20, 50];
 
 const welt = W.baueWelt(WELT_NUMMER, { nachladezeit: NACHLADEZEIT });
 const zufall = zufallsQuelle(STARTWERT);

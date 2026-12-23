@@ -6,7 +6,7 @@ Lernprojekt: Florian lernt, wie man eine KI aufsetzt. Bots lernen, sich an Seile
 
 Vier Welten nacheinander, je eine Lektion. Die Gehirne wandern mit:
 1. `welten/1-seite/`: 2D von links nach rechts, Ankerpunkte an der Decke, unten Lava.
-2. `welten/2-retro/`: 2D-Spiellogik, sieht aus wie 3D (wie alte Spiele).
+2. `welten/2-grenze/` (Name vorläufig): eine Welt, an der das Züchten an seine Grenze stößt; dort zeigt RL, wozu es gut ist. Vorher: RL in Welt 1 bauen und prüfen. (Florian, 2026-12-23; ersetzt die Retro-Optik)
 3. `welten/3-klein3d/`: echtes 3D, kleine Welt.
 4. `welten/4-manhattan/`: die besten Gehirne aus 3 in Manhattan, mit der Physik aus `netzschwinger-nyc`.
 
@@ -42,7 +42,7 @@ Eins nach dem anderen: Die nächste Welt beginnt erst, wenn Florian die vorige a
 - `docs/lernkurve.md` – Messpaket: wie gut der beste Bot nach N Generationen ist, je Experiment
 
 ## Messpaket: die Lernkurve
-Die wichtigste Qualität ist: Lernt der Bot, und versteht Florian, warum? Gemessen wird je Experiment mit festem Zufallsstartwert: Weite (oder Punkte) des besten und des Durchschnitts-Bots nach 10, 50, 200 Generationen, dazu die geänderte Stellschraube und Florians Vermutung vorher. Eintrag in `docs/lernkurve.md`.
+Die wichtigste Qualität ist: Lernt der Bot, und versteht Florian, warum? Gemessen wird je Experiment mit festem Zufallsstartwert: Weite (oder Punkte) des besten und des Durchschnitts-Bots nach 10, 20, 50 Generationen (bis 23.12.: 10, 50, 200), dazu die geänderte Stellschraube und Florians Vermutung vorher. Eintrag in `docs/lernkurve.md`.
 
 ## Konventionen
 - Deutsch in Code-Kommentaren, Bezeichnern für Stellschrauben und Doku; Klartext statt Fachwort, Fachwort beim ersten Mal erklärt.
