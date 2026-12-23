@@ -2,6 +2,7 @@
 import * as W from './welt.js';
 import * as W1 from '../1-seite/welt.js';
 import { zeichneWelt, zeichneBot, kameraFuer, ansicht, zahl, FIGUR } from '../1-seite/zeichnen.js';
+import { zeichneHindernisse } from './zeichnen.js';
 
 // ── Stellschrauben der Spielseite ──
 const WELT_NUMMER = 1; // gleiche Anker wie in Welt 1, so ist die Bestweite mit Welt 1 vergleichbar.
@@ -72,7 +73,7 @@ function zeichne() {
   const kameraX = kameraFuer(z.x);
   const { sy } = ansicht(kameraX);
   zeichneWelt(g, welt, kameraX, z.anker === null ? W1.naechsterAnker(welt, z.x) : -1);
-  zeichneHindernisse(g, kameraX);
+  zeichneHindernisse(g, welt, kameraX);
   zeichneBot(g, welt, kameraX, z, { augen: FIGUR.rosa });
 
   g.textAlign = 'left';
@@ -96,33 +97,3 @@ function zeichne() {
 }
 requestAnimationFrame(bild);
 
-// Stacheln (von der Decke, grau mit weißen Spitzen) und Säulen (aus der Lava, grau). Kein Orange (Florian, 21.12.).
-function zeichneHindernisse(g, kameraX) {
-  const { sx, sy } = ansicht(kameraX);
-  const halb = W.HINDERNIS_BREITE / 2;
-  for (const h of welt.hindernisse) {
-    if (sx(h.x + halb) < 0) continue;
-    if (sx(h.x - halb) > leinwand.width) break;
-    const links = sx(h.x - halb), rechts = sx(h.x + halb);
-    if (h.art === 'saeule') {
-      g.fillStyle = '#475569';
-      g.fillRect(links, sy(h.bis), rechts - links, sy(0) - sy(h.bis));
-      g.fillStyle = '#cbd5e1';
-      g.fillRect(links, sy(h.bis), rechts - links, 3);
-    } else {
-      // Block von der Decke, unten drei kurze Zacken (1 m), Spitzen bei h.bis: Bild = was beim Anstoßen zählt
-      const zacken = 3, b = (rechts - links) / zacken;
-      g.fillStyle = '#94a3b8';
-      g.fillRect(links, sy(W1.DECKEN_HOEHE), rechts - links, sy(h.bis + 1) - sy(W1.DECKEN_HOEHE));
-      g.beginPath();
-      for (let i = 0; i < zacken; i++) {
-        g.moveTo(links + i * b, sy(h.bis + 1));
-        g.lineTo(links + (i + 0.5) * b, sy(h.bis));
-        g.lineTo(links + (i + 1) * b, sy(h.bis + 1));
-      }
-      g.fill();
-      g.fillStyle = '#ffffff';
-      for (let i = 0; i < zacken; i++) { g.beginPath(); g.arc(links + (i + 0.5) * b, sy(h.bis), 1.5, 0, 2 * Math.PI); g.fill(); }
-    }
-  }
-}
