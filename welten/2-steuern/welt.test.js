@@ -19,8 +19,8 @@ describe('Welt 2: Seil einziehen', () => {
     expect(Math.hypot(k.vx, k.vy)).toBeCloseTo(12.5, 9);
   });
 
-  it('Ohne Einziehen ist Welt 2 genau Welt 1', () => {
-    const w1 = W1.baueWelt(3), w2 = W2.baueWelt(3);
+  it('Ohne Einziehen und ohne Hindernisse ist Welt 2 genau Welt 1', () => {
+    const w1 = W1.baueWelt(3), w2 = W2.baueWelt(3, { hindernisse: false });
     let a = W1.startZustand(), b = W2.startZustand();
     for (let i = 0; i < 3000; i++) {
       const halten = Math.floor(i / 150) % 2 === 0;
@@ -60,5 +60,44 @@ describe('Welt 2: Seil einziehen', () => {
   it('Einziehen nützt nur am Seil: ohne Seil fällt der Bot trotzdem in die Lava', () => {
     const z = spiele(W2.baueWelt(1), () => [false, -1]);
     expect(z.ende).toBe('lava');
+  });
+});
+
+describe('Welt 2: Hindernisse', () => {
+  it('Anker sind dieselben wie in Welt 1', () => {
+    expect(W2.baueWelt(5).anker).toEqual(W1.baueWelt(5).anker);
+  });
+
+  it('Hindernisse wechseln oben/unten, Abstände und Längen in den Grenzen, immer mindestens 20 m frei', () => {
+    const { hindernisse } = W2.baueWelt(1);
+    expect(hindernisse.length).toBeGreaterThan(100);
+    hindernisse.forEach((h, i) => {
+      expect(h.art).toBe(i % 2 === 0 ? 'stacheln' : 'saeule');
+      const laenge = h.art === 'stacheln' ? W1.DECKEN_HOEHE - h.bis : h.bis;
+      expect(laenge).toBeGreaterThanOrEqual(W2.HINDERNIS_LAENGE_MIN);
+      expect(laenge).toBeLessThanOrEqual(W2.HINDERNIS_LAENGE_MAX);
+      if (i > 0) {
+        const abstand = h.x - hindernisse[i - 1].x;
+        expect(abstand).toBeGreaterThanOrEqual(W2.HINDERNIS_ABSTAND_MIN);
+        expect(abstand).toBeLessThanOrEqual(W2.HINDERNIS_ABSTAND_MAX);
+      }
+    });
+  });
+
+  it('Wer ein Hindernis berührt, ist raus; knapp daneben nicht', () => {
+    const welt = W2.baueWelt(1);
+    const s = welt.hindernisse.find((h) => h.art === 'stacheln');
+    const z = (x, y) => ({ ...W2.startZustand(), x, y, vx: 0, vy: 0, zeitFortschritt: 0 });
+    expect(W2.schritt(z(s.x, s.bis + 1), welt, false).ende).toBe('hindernis');
+    expect(W2.schritt(z(s.x, s.bis - 2), welt, false).ende).toBe(null);
+    const saeule = welt.hindernisse.find((h) => h.art === 'saeule');
+    expect(W2.schritt(z(saeule.x, saeule.bis - 0.3), welt, false).ende).toBe('hindernis');
+    expect(W2.schritt(z(saeule.x + W2.HINDERNIS_BREITE, saeule.bis - 0.3), welt, false).ende).toBe(null);
+  });
+
+  it('Einziehen aus: Pfeil hoch ändert nichts', () => {
+    const welt = W2.baueWelt(1, { einziehen: false });
+    const a = spiele(welt, () => [true, 0], 3), b = spiele(welt, () => [true, -1], 3);
+    expect(b).toEqual(a);
   });
 });
