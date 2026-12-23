@@ -23,7 +23,7 @@ Eins nach dem anderen: Die nächste Welt beginnt erst, wenn Florian die vorige a
 - Jeden Baustein vor dem Bauen erklären: was er tut, an einem Beispiel mit Zahlen, und welche Frage er beantwortet (z. B. „Was sieht der Bot?“).
 - **Stellschrauben** (Zahl der Bots, Mutationsstärke, Eingaben, Netzgröße, Belohnung) stehen als benannte Konstanten oben in ihrer Datei, mit einem Satz, was passiert, wenn man sie größer oder kleiner macht. Florian dreht daran; Claude schlägt Experimente vor („Halbiere die Mutationsstärke: Ich erwarte …“), statt sie selbst durchzuprobieren.
 - Vor einem Experiment eine Vermutung festhalten lassen, danach mit der Lernkurve vergleichen.
-- Nach jeder Stufe schreibt Florian in `lektionen/` in eigenen Worten, was er verstanden hat. Claude prüft das auf Fehler und Lücken und sagt es ehrlich.
+- Nach jeder Stufe fragt Claude Florian im Quiz ab (offene Fragen, ehrlich bewertet) und notiert in `lektionen/`, was sitzt und wo Lücken sind (Florians Wunsch, 2026-12-23).
 - Keine Bibliothek für den Lernstoff (Netz, Züchten, später RL) ohne Rückfrage: selbst geschrieben versteht man es. Für Hilfsdinge (Zeichnen, Tests) sind Bibliotheken in Ordnung.
 - Kein Dauerbetrieb. Lange Trainingsläufe nur nach Absprache, Ergebnis in die Lernkurve.
 
