@@ -9,7 +9,7 @@ Offene Fragen stehen als GitHub-Issues mit Markierung `florian`. Zurzeit keine.
 
 ## Stufen verstanden
 
-- [ ] Stufe 1: Seitenansicht (2D)
+- [x] Stufe 1: Seitenansicht (2D), verstanden 2026-12-23 (Quiz, `lektionen/1-seite.md`; wacklig: Messdeckel, „auswählen statt belohnen“, kommen im RL-Quiz wieder)
 - [ ] Stufe 2: Retro
 - [ ] Stufe 3: Kleine 3D-Welt
 - [ ] Stufe 4: Manhattan
