@@ -1,6 +1,6 @@
 // Eigener Port, damit dieses Projekt neben netzschwinger-nyc (Port 5173) laufen kann.
-// Zwei Seiten: index.html (selbst spielen) und zuschauen.html (Bots lernen).
+// Seiten: index.html (Welt 1 selbst spielen), zuschauen.html (Bots lernen), welt2.html (Welt 2 selbst spielen).
 export default {
   server: { port: 5174, strictPort: true },
-  build: { rollupOptions: { input: ['index.html', 'zuschauen.html'] } },
+  build: { rollupOptions: { input: ['index.html', 'zuschauen.html', 'welt2.html'] } },
 };

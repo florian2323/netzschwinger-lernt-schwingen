@@ -6,7 +6,7 @@ Lernprojekt: Florian lernt, wie man eine KI aufsetzt. Bots lernen, sich an Seile
 
 Vier Welten nacheinander, je eine Lektion. Die Gehirne wandern mit:
 1. `welten/1-seite/`: 2D von links nach rechts, Ankerpunkte an der Decke, unten Lava.
-2. `welten/2-grenze/` (Name vorläufig): eine Welt, an der das Züchten an seine Grenze stößt; dort zeigt RL, wozu es gut ist. Vorher: RL in Welt 1 bauen und prüfen. (Florian, 2026-12-23; ersetzt die Retro-Optik)
+2. `welten/2-steuern/`: eine Welt mit mehr Entscheidungen (Seil einziehen, später Ankerwahl), an der das Züchten an seine Grenze stößt; dort zeigt RL, wozu es gut ist. Vorher: RL in Welt 1 bauen und prüfen. (Florian, 2026-12-23; ersetzt die Retro-Optik)
 3. `welten/3-klein3d/`: echtes 3D, kleine Welt.
 4. `welten/4-manhattan/`: die besten Gehirne aus 3 in Manhattan, mit der Physik aus `netzschwinger-nyc`.
 

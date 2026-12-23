@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Netzschwinger lernt schwingen – Welt 2</title>
+  <style>
+    body { margin: 0; background: #11151c; color: #dfe6ee; font: 15px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; }
+    h1 { font-size: 18px; font-weight: 600; margin: 16px 0 8px; }
+    canvas { background: #1a2230; border-radius: 6px; max-width: 100%; }
+    p { margin: 8px 0; color: #9fb0c2; }
+    kbd { background: #2a3444; border-radius: 4px; padding: 1px 6px; color: #dfe6ee; }
+    a { color: #9fb0c2; }
+  </style>
+</head>
+<body>
+  <h1>Welt 2: Seil einziehen (Entwurf zum Ausprobieren)</h1>
+  <canvas id="bild" width="960" height="540"></canvas>
+  <p><kbd>Leertaste</kbd> halten = am Seil bleiben, loslassen = Seil lösen. <kbd>↑</kbd> halten = Seil einziehen, <kbd>↓</kbd> halten = Seil nachlassen.</p>
+  <p>Schaukeltrick: im tiefsten Punkt einziehen macht schneller. Einziehtempo: <input id="tempo" type="range" min="1" max="10" step="1"> <span id="tempo-wert"></span></p>
+  <p><a href="/">Welt 1 spielen</a> · <a href="/zuschauen.html">Zuschauen, wie Bots lernen</a></p>
+  <script type="module" src="/welten/2-steuern/spielen.js"></script>
+</body>
+</html>
